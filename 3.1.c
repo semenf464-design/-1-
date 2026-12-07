@@ -1,152 +1,85 @@
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
 #include <windows.h>
 
-
-
-/**Вычисляемая формула */
-typedef enum {
-    FACE_AREA = 1, /**< площадь грани*/
-    SURFACE_AREA = 2, /**< площадь полной поверхности*/
-    VOLUME_AREA = 3 /**< объем*/
-} Formula;
+/**
+ * @brief получает число и проверяет корректность ввода
+ *
+ * @return полученное значение
+ */
+double GetValue(void);
 
 /**
- * @brief Запрвшивает у пользователя номер функции.
- * 
- * Если введено не число, выводит сообщение об ошибке и запрашивает программу.
- * 
- * @return Выбранная формула.
+ * @brief выполняет табуляцию функции
+ *
+ * @param start начало интервала
+ * @param end конец интервала
+ * @param step шаг интервала
  */
-Formula GetFormula();
+void Result(const double start, const double end, const double step);
 
 /**
- * @brief Запрашивает у пользователя длинну ребра куба.
- * 
- * Если введено не число или число не положительно, 
- * выводит сообщение об ошибке и запрашивает программу.
- * 
- * @return Корректное введенное значение (длинна ребра > 0).
+ * @brief проверяет корректность шага и интервала
+ *
+ * @param start начало интервала
+ * @param end конец интервала
+ * @param step шаг интервала
  */
-double GetValiedValue();
+void Limit(const double start, const double end, const double step);
 
 /**
- * @brief Вычисляет значение выбранной формулы.
- * 
- * Если формула не существует, выводит сообщение об ошибке
- * и запрашивает программу.
- * 
- * @param formula Выбранная формула.
- * @param a Длинна ребра куба.
- * @return Результат вычисления выбранной формулы.
+ * @brief точка входа в программу
+ *
+ * @return при успешном выполнении возвращает 0
  */
-double calculate(const Formula formula, const double a);
-
-/**
- * @brief Вычисляет площадь грани куба.
- * 
- * Формула: a^2.
- * 
- * @param a Длинна ребра куба.
- * @return Площадь одной грани куба.
- */
-double face_area(const double a);
-
-/**
- * @brief Вычисляет площадь полной поверхности куба.
- * 
- * Формула: 6 * a^2.
- * 
- * @param a Длинна ребра куба.
- * @return  Площадь полной поверхности куба.
- */
-
- double surface_area(const double a);
-
- /**
-  * @brief Вычисляет объем куба.
-  * 
-  * Формула: a^3.
-  * 
-  * @param a Длинна ребра куба.
-  * @result Объем куба.
-  */
- double volume(const double a);
-
- /**
-  * @brief Точка входа в программу.
-  * 
-  * Считывает номер формулы и длину ребра куба, вычисляет выбранную 
-  * величину и выводит результат.
-  * 
-  * @return 0 При успешном завершении.
-  */
- int main(){
+int main(void)
+{
     SetConsoleOutputCP(CP_UTF8);
-    printf("Выберите формулу:\n");
-    printf("%d - площадь грани\n", FACE_AREA);
-    printf("%d - площадь полной поверхности\n", SURFACE_AREA);
-    printf("%d - объем\n", VOLUME_AREA);
-    printf("Ващ выбор: ");
-    const Formula Formula = GetFormula();
+    printf("Введите начало интервала: ");
+    double start = GetValue();
 
-    printf("Введите длину ребра куба: ");
-    const double a = GetValiedValue();
+    printf("Введите конец интервала: ");
+    double end = GetValue();
 
-    printf("Результат: %.6f\n", calculate(Formula, a));
+    printf("Введите шаг интервала: ");
+    double step = GetValue();
+
+    Limit(start, end, step);
+    Result(start, end, step);
 
     return 0;
- }
+}
 
- Formula GetFormula(){
-    int choice = 0;
+double GetValue(void)
+{
+    double value = 0;
 
-    /* scanf возвращает количество успешно считанных значений*/
-    if (scanf("%d", &choice) !=1){
-        printf("Ошибка: нужно ввести номер формулы.\n");
-        exit(1);
-    }
-
-    return(Formula)choice;
- }
-
- double GetValiedValue(){
-    double value = 0.0;
-
-    if(scanf("%lf", &value) != 1){
-        printf("Ошибка: нужно ввести число.\n");
-        exit(1);
-    }
-
-    if(value <= 0.0){
-        printf("Ошибка: длина ребра должна быть положительной.\n");
+    if (scanf("%lf", &value) != 1) {
+        printf("Ошибка: неверный ввод\n");
         exit(1);
     }
 
     return value;
- }
+}
 
- double calculate(const Formula formula, const double a){
-    switch (formula){
-        case FACE_AREA:
-            return face_area(a);
-        case SURFACE_AREA:
-            return surface_area(a);
-        case VOLUME_AREA:
-            return volume(a);
-        default:
-            printf("Ошибка: такой формулы нет.\n");
-            exit(1);
+void Limit(const double start, const double end, const double step)
+{
+    if (step <= 0 || start > end) {
+        printf("Ошибка: неверный шаг или интервал\n");
+        exit(1);
     }
- }
+}
 
- double face_area(const double a){
-    return pow(a,2);
- }
- double surface_area(const double a){
-    return 6.0 * pow(a,2);
- }
- double volume(const double a){
-    return pow(a,3);
- }
+void Result(const double start, const double end, const double step)
+{
+    for (double x = start; x <= end + step / 2; x += step) {
+        if (x < 0) {
+            printf("x = %.2f, функция не определена\n", x);
+        } else {
+            double y = x + cos(pow(x, 0.52) + 2);
+
+            printf("x = %.2f y = %.2f\n", x, y);
+        }
+    }
+}
