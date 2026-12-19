@@ -11,6 +11,14 @@
 double GetValue(void);
 
 /**
+ * @brief вычисляет значение функции
+ *
+ * @param x аргумент функции
+ * @return значение функции
+ */
+double Y(const double x);
+
+/**
  * @brief выполняет табуляцию функции
  *
  * @param start начало интервала
@@ -36,6 +44,7 @@ void Limit(const double start, const double end, const double step);
 int main(void)
 {
     SetConsoleOutputCP(CP_UTF8);
+
     printf("Введите начало интервала: ");
     double start = GetValue();
 
@@ -63,6 +72,11 @@ double GetValue(void)
     return value;
 }
 
+double Y(const double x)
+{
+    return x + cos(pow(x, 0.52) + 2);
+}
+
 void Limit(const double start, const double end, const double step)
 {
     if (step <= 0 || start > end) {
@@ -73,13 +87,11 @@ void Limit(const double start, const double end, const double step)
 
 void Result(const double start, const double end, const double step)
 {
-    for (double x = start; x <= end + step / 2; x += step) {
+    for (double x = start; x <= end; x += step) {
         if (x < 0) {
             printf("x = %.2f, функция не определена\n", x);
         } else {
-            double y = x + cos(pow(x, 0.52) + 2);
-
-            printf("x = %.2f y = %.2f\n", x, y);
+            printf("x = %.2f y = %.2f\n", x, Y(x));
         }
     }
 }
