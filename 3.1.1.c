@@ -1,58 +1,59 @@
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <windows.h>
 
 /**
- * @brief получает число и проверяет корректность ввода
+ * @brief Получает число и проверяет корректность ввода.
  *
- * @return полученное значение
+ * @return Введённое значение.
  */
 double GetValue(void);
 
 /**
- * @brief вычисляет значение функции
+ * @brief Вычисляет значение функции.
  *
- * @param x аргумент функции
- * @return значение функции
+ * @param x Аргумент функции.
+ * @return Значение функции.
  */
 double Y(const double x);
 
 /**
- * @brief выполняет табуляцию функции
+ * @brief Выполняет табуляцию функции на заданном интервале.
  *
- * @param start начало интервала
- * @param end конец интервала
- * @param step шаг интервала
+ * @param start Начало интервала.
+ * @param end Конец интервала.
+ * @param step Шаг табуляции.
  */
 void Result(const double start, const double end, const double step);
 
 /**
- * @brief проверяет корректность шага и интервала
+ * @brief Проверяет корректность шага и границ интервала.
  *
- * @param start начало интервала
- * @param end конец интервала
- * @param step шаг интервала
+ * @param start Начало интервала.
+ * @param end Конец интервала.
+ * @param step Шаг табуляции.
  */
 void Limit(const double start, const double end, const double step);
 
 /**
- * @brief точка входа в программу
+ * @brief Точка входа в программу.
  *
- * @return при успешном выполнении возвращает 0
+ * @return 0 при успешном завершении программы.
  */
 int main(void)
 {
     SetConsoleOutputCP(CP_UTF8);
 
     printf("Введите начало интервала: ");
-    double start = GetValue();
+    const double start = GetValue();
 
     printf("Введите конец интервала: ");
-    double end = GetValue();
+    const double end = GetValue();
 
     printf("Введите шаг интервала: ");
-    double step = GetValue();
+    const double step = GetValue();
 
     Limit(start, end, step);
     Result(start, end, step);
@@ -62,11 +63,11 @@ int main(void)
 
 double GetValue(void)
 {
-    double value = 0;
+    double value = 0.0;
 
     if (scanf("%lf", &value) != 1) {
         printf("Ошибка: неверный ввод\n");
-        exit(1);
+        exit(EXIT_FAILURE);
     }
 
     return value;
@@ -74,21 +75,24 @@ double GetValue(void)
 
 double Y(const double x)
 {
-    return x + cos(pow(x, 0.52) + 2);
+    return x + cos(pow(x, 0.52) + 2.0);
 }
 
 void Limit(const double start, const double end, const double step)
 {
-    if (step <= 0 || start > end) {
+    if (step <= 0.0 || start > end) {
         printf("Ошибка: неверный шаг или интервал\n");
-        exit(1);
+        exit(EXIT_FAILURE);
     }
 }
 
 void Result(const double start, const double end, const double step)
 {
-    for (double x = start; x <= end; x += step) {
-        if (x < 0) {
+    const double epsilon =
+        DBL_EPSILON * fmax(1.0, fmax(fabs(start), fabs(end)));
+
+    for (double x = start; x <= end + epsilon; x += step) {
+        if (x < 0.0) {
             printf("x = %.2f, функция не определена\n", x);
         } else {
             printf("x = %.2f y = %.2f\n", x, Y(x));
